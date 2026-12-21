@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Aplicación web para gestionar el Ciclo de Programa, actividades, calendario, progresión personal y Plan de Acción 2026 desde iPhone o escritorio.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ciclo Prog.">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Ciclo de Programa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/plan-2026.js" defer></script>
+<script src="assets/storage.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<div id="app"><main class="loading" aria-live="polite">Cargando Ciclo de Programa…</main></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

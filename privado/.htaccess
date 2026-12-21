@@ -1,0 +1,8 @@
+# Bloqueo total para Apache 2.4 y 2.2 por si esta carpeta llegara a quedar en un directorio público.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

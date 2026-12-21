@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: Ciclo de Programa - API Web
+  version: 2.0.0
+  description: API REST multiusuario para gestión de Ciclos de Programa con autenticación por sesión/CSRF (navegador) o Bearer Token (clientes API).
+servers:
+  - url: https://subdominio.tudominio.cl/api/v1
+    description: Producción (cPanel)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token personal generado desde el panel "Tokens API" (prefijo cp_).
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Estado del servicio y base de datos
+      security: []
+      responses:
+        '200':
+          description: Servicio operativo
+  /session:
+    get:
+      summary: Información del usuario autenticado
+      responses:
+        '200':
+          description: Estado de sesión o token
+  /users:
+    get:
+      summary: Listar usuarios (solo admin)
+      responses:
+        '200':
+          description: Lista de usuarios
+    post:
+      summary: Crear usuario (solo admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, display_name, role, password]
+              properties:
+                username: { type: string }
+                display_name: { type: string }
+                role: { type: string, enum: [admin, editor, viewer] }
+                password: { type: string, minLength: 12 }
+                is_active: { type: boolean }
+      responses:
+        '201':
+          description: Usuario creado
+  /users/{id}:
+    put:
+      summary: Actualizar usuario (solo admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Usuario actualizado
+  /users/{id}/password:
+    post:
+      summary: Restablecer contraseña de un usuario (solo admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Contraseña actualizada
+  /tokens:
+    get:
+      summary: Listar tokens API del usuario autenticado
+      responses:
+        '200':
+          description: Lista de tokens
+    post:
+      summary: Generar un nuevo token API Bearer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                expires_days: { type: integer, minimum: 1, maximum: 365 }
+      responses:
+        '201':
+          description: Token creado (se devuelve el valor en texto plano una sola vez)
+  /tokens/{id}:
+    delete:
+      summary: Revocar un token API
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Token revocado
+  /cycles:
+    get:
+      summary: Listar ciclos
+      responses:
+        '200':
+          description: Lista de ciclos
+    post:
+      summary: Crear ciclo (admin/editor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, unit_name]
+              properties:
+                title: { type: string }
+                unit_name: { type: string }
+                starts_on: { type: string, format: date }
+                ends_on: { type: string, format: date }
+                include_plan: { type: boolean }
+      responses:
+        '201':
+          description: Ciclo creado
+  /cycles/{id}:
+    get:
+      summary: Obtener detalle completo de un ciclo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: events_limit
+          in: query
+          required: false
+          schema: { type: integer, default: 200 }
+      responses:
+        '200':
+          description: Detalle del ciclo
+    put:
+      summary: Actualizar datos del ciclo (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Ciclo actualizado
+    delete:
+      summary: Eliminar un ciclo (solo admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Ciclo eliminado
+  /cycles/{id}/export:
+    get:
+      summary: Exportar ciclo completo en JSON (incluye toda la bitácora)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: JSON descargable
+  /cycles/{id}/close:
+    post:
+      summary: Cerrar ciclo (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Ciclo cerrado
+  /cycles/{id}/reopen:
+    post:
+      summary: Reabrir ciclo indicando motivo (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Ciclo reabierto
+  /cycles/{id}/phases/{phaseNo}:
+    put:
+      summary: Actualizar etapa 1..6 (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: phaseNo
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 6 }
+      responses:
+        '200':
+          description: Etapa actualizada
+  /cycles/{id}/activities:
+    post:
+      summary: Crear actividad (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Actividad creada
+  /cycles/{id}/activities/{activityId}:
+    put:
+      summary: Actualizar actividad (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: activityId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Actividad actualizada
+    delete:
+      summary: Eliminar actividad (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: activityId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Actividad eliminada
+  /cycles/{id}/commitments:
+    post:
+      summary: Crear compromiso (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Compromiso creado
+  /cycles/{id}/commitments/{commitmentId}:
+    put:
+      summary: Actualizar compromiso (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: commitmentId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Compromiso actualizado
+    delete:
+      summary: Eliminar compromiso (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: commitmentId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Compromiso eliminado
+  /cycles/{id}/progression:
+    post:
+      summary: Registrar objetivo de progresión personal (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Objetivo registrado
+  /cycles/{id}/progression/{progressionId}:
+    put:
+      summary: Actualizar objetivo de progresión personal (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: progressionId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Objetivo actualizado
+    delete:
+      summary: Eliminar objetivo de progresión personal (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: progressionId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Objetivo eliminado
+  /cycles/{id}/events:
+    post:
+      summary: Agregar nota manual a la bitácora (admin/editor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Nota agregada
